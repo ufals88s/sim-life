@@ -1,5 +1,5 @@
 /* Sim Life Service Worker - offline cache */
-const CACHE = 'simlife-v1';
+const CACHE = 'simlife-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {

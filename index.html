@@ -202,6 +202,28 @@ label{font-size:12px;color:var(--mute);display:block;margin:12px 0 6px;font-weig
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ===== TABLE OF CONTENTS ===== */
+.toc-btn{
+  flex:none;width:44px;height:44px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line);color:var(--text);
+  font-size:20px;line-height:1;cursor:pointer;
+}
+.toc{
+  width:calc(100% - 32px);max-width:508px;max-height:80vh;
+  padding:16px;border:1px solid var(--line);border-radius:18px;
+  background:var(--bg2);color:var(--text);overscroll-behavior:contain;
+}
+.toc::backdrop{background:rgba(5,8,20,.7)}
+.toc h2{font-size:17px;margin:0}
+.toc .grp{color:var(--cyan);font-size:12px;font-weight:700;margin:14px 0 4px}
+.toc .lnk{
+  display:block;width:100%;min-height:44px;padding:10px 12px;text-align:left;
+  background:none;border:none;border-bottom:1px solid var(--line);
+  color:var(--text);font-family:inherit;font-size:14px;cursor:pointer;
+}
+.toc .lnk:active{background:var(--line)}
+.screen h2,.screen h3{scroll-margin-top:calc(var(--safe-top) + 16px)}
+
 /* misc */
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .gap{margin-top:14px}
@@ -231,6 +253,7 @@ details[open] summary{color:var(--cyan)}
     <div class="n" id="streakN">0</div>
     <div class="l">🔥 STREAK</div>
   </div>
+  <button class="toc-btn" onclick="openToc()" aria-label="เปิดสารบัญ">☰</button>
 </div>
 
 <!-- ============ HOME SCREEN ============ -->
@@ -496,6 +519,15 @@ details[open] summary{color:var(--cyan)}
   <button class="tab" data-tab="study"><div class="i">⚖️</div><div>Law</div></button>
   <button class="tab" data-tab="me"><div class="i">🎮</div><div>Me</div></button>
 </nav>
+
+<!-- ============ TABLE OF CONTENTS ============ -->
+<dialog class="toc" id="toc" aria-labelledby="tocTitle">
+  <div class="row">
+    <h2 id="tocTitle">สารบัญ</h2>
+    <button class="btn" onclick="$('toc').close()">ปิด</button>
+  </div>
+  <div id="tocList"></div>
+</dialog>
 
 <div class="toast" id="toast"></div>
 
@@ -898,6 +930,25 @@ function go(tab){
   if(tab==='me')renderMe();
 }
 document.querySelectorAll('.nav .tab').forEach(t=>t.addEventListener('click',()=>go(t.dataset.tab)));
+
+/* ================= TABLE OF CONTENTS ================= */
+// สร้างจากหัวข้อ h2/h3 ในแต่ละหน้า เพิ่มการ์ดใหม่แล้วสารบัญอัปเดตเอง
+function openToc(){
+  const list=$('tocList');list.textContent='';
+  document.querySelectorAll('.nav .tab').forEach(t=>{
+    const g=document.createElement('div');g.className='grp';
+    g.textContent=[...t.children].map(c=>c.textContent).join(' ');
+    list.append(g);
+    $('s-'+t.dataset.tab).querySelectorAll('h2,h3').forEach(h=>{
+      const b=document.createElement('button');b.className='lnk';
+      b.textContent=h.textContent.trim();
+      b.onclick=()=>{$('toc').close();go(t.dataset.tab);h.scrollIntoView()};
+      list.append(b);
+    });
+  });
+  $('toc').showModal();$('toc').scrollTop=0;
+}
+$('toc').addEventListener('click',e=>{if(e.target===$('toc'))$('toc').close()});
 
 /* ================= INIT ================= */
 function renderAll(){renderHeader();renderHome();renderQuests();renderIncome();renderStudy();renderMe();renderPomo()}
